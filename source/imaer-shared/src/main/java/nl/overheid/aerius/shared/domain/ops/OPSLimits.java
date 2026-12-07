@@ -92,6 +92,9 @@ public final class OPSLimits implements BuildingLimits {
    */
   public static final int SOURCE_EMISSION_MINIMUM = 0;
 
+  /** Maximum source emission in grams per second. */
+  public static final int SOURCE_EMISSION_MAXIMUM = 99994;
+
   /**
    *  source heat content (hc): fortran notation: F7.3 -> -99.999 min.
    *  RIVM: negative heat content would make no sense
