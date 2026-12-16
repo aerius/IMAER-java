@@ -26,6 +26,7 @@ import nl.overheid.aerius.shared.exception.AeriusException;
 @JsonSubTypes({
     @JsonSubTypes.Type(value = CustomFarmlandActivity.class, name = "CUSTOM"),
     @JsonSubTypes.Type(value = StandardFarmlandActivity.class, name = "STANDARD"),
+    @JsonSubTypes.Type(value = SpecifiedFarmlandActivity.class, name = "SPECIFIED"),
 })
 public abstract class AbstractFarmlandActivity extends AbstractSubSource {
 

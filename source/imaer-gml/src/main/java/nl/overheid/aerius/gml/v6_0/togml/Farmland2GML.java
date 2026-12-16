@@ -25,6 +25,7 @@ import nl.overheid.aerius.shared.domain.v2.source.FarmlandEmissionSource;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.CustomFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
 
 /**
  *
@@ -41,7 +42,9 @@ class Farmland2GML extends SpecificSource2GML<FarmlandEmissionSource> {
     final List<FarmlandActivityProperty> activities = new ArrayList<>(landSources.size());
 
     for (final AbstractFarmlandActivity landSource : landSources) {
-      if (landSource instanceof CustomFarmlandActivity) {
+      if (landSource instanceof SpecifiedFarmlandActivity specified) {
+        activities.add(new FarmlandActivityProperty(convert(specified)));
+      } else if (landSource instanceof CustomFarmlandActivity) {
         activities.add(new FarmlandActivityProperty(convert((CustomFarmlandActivity) landSource)));
       } else if (landSource instanceof StandardFarmlandActivity) {
         activities.add(new FarmlandActivityProperty(convert((StandardFarmlandActivity) landSource)));
@@ -50,6 +53,22 @@ class Farmland2GML extends SpecificSource2GML<FarmlandEmissionSource> {
 
     returnSource.setActivities(activities);
     return returnSource;
+  }
+
+  private nl.overheid.aerius.gml.v6_0.source.farmland.SpecifiedFarmlandActivity convert(final SpecifiedFarmlandActivity source) {
+    final nl.overheid.aerius.gml.v6_0.source.farmland.SpecifiedFarmlandActivity result =
+        new nl.overheid.aerius.gml.v6_0.source.farmland.SpecifiedFarmlandActivity();
+    result.setCode(source.getActivityCode());
+    result.setDescription(source.getDescription());
+    result.setAnimalCode(source.getAnimalCode());
+    result.setEmissionFactorType(source.getFarmEmissionFactorType().name());
+    result.setEmissionFactors(getEmissions(source.getEmissionFactors(), FALLBACK_SUBSTANCE));
+    result.setNumberOfAnimals(source.getNumberOfAnimals());
+    result.setNumberOfDays(source.getNumberOfDays());
+    result.setTonnes(source.getTonnes());
+    result.setMetersCubed(source.getMetersCubed());
+    result.setNumberOfApplications(source.getNumberOfApplications());
+    return result;
   }
 
   private nl.overheid.aerius.gml.v6_0.source.farmland.CustomFarmlandActivity convert(final CustomFarmlandActivity landSource) {
