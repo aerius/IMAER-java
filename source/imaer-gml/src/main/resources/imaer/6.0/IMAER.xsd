@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:IMAER="http://imaer.aerius.nl/6.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:gmlsf="http://www.opengis.net/gmlsf/2.0" elementFormDefault="qualified" targetNamespace="http://imaer.aerius.nl/6.0" version="6.0.2">
+<?xml version="1.0" encoding="UTF-8"?><schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:IMAER="http://imaer.aerius.nl/6.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:gmlsf="http://www.opengis.net/gmlsf/2.0" elementFormDefault="qualified" targetNamespace="http://imaer.aerius.nl/6.0" version="6.0.3">
   <annotation>
     <documentation>This model describes the Information Model for AERius (IMAER). IMAER is the standard data exchange format of AERIUS and is used for importing, exporting and exchanging data with and between the various AERIUS products (including Calculator, Monitor and Register).
 
@@ -356,6 +356,50 @@ There are different types of farmland use in the model. This abstract base class
   <complexType name="AbstractFarmlandActivityPropertyType">
     <sequence>
       <element ref="IMAER:AbstractFarmlandActivity"/>
+    </sequence>
+  </complexType>
+  <element name="AbstractSpecifiedFarmlandActivity" substitutionGroup="IMAER:AbstractFarmlandActivity" type="IMAER:AbstractSpecifiedFarmlandActivityType">
+    <annotation>
+      <documentation>Characteristics of a emission type for farmland activity.
+Each use or activity emission type for farmland is described on the basis of a number of characteristics. These are recorded in this data type.</documentation>
+    </annotation>
+  </element>
+  <complexType name="AbstractSpecifiedFarmlandActivityType">
+    <complexContent>
+      <extension base="IMAER:AbstractFarmlandActivityType">
+        <sequence>
+          <element minOccurs="0" name="numberOfAnimals" type="integer">
+            <annotation>
+              <documentation>Number of animals for which this activity is defined. Depending on the standard activity type/emission factor type, this may or may not be important/expected.</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="numberOfDays" type="integer">
+            <annotation>
+              <documentation>Number of days for which this activity is defined. Depending on the standard activity type/emission factor type, this may or may not be important/expected.</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="tonnes" type="double">
+            <annotation>
+              <documentation>Weight in tonnes for which this activity is defined. Depending on the standard activity type/emission factor type, this may or may not be important/expected.</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="metersCubed" type="double">
+            <annotation>
+              <documentation>Cubic meter volume for which this activity is defined. Depending on the standard activity type/emission factor type, this may or may not be important/expected.</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="numberOfApplications" type="integer">
+            <annotation>
+              <documentation>Number of applications for which this activity is defined. Depending on the standard activity type/emission factor type, this may or may not be important/expected.</documentation>
+            </annotation>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <complexType name="AbstractSpecifiedFarmlandActivityPropertyType">
+    <sequence>
+      <element ref="IMAER:AbstractSpecifiedFarmlandActivity"/>
     </sequence>
   </complexType>
   <element abstract="true" name="AdditionalHousingSystem" substitutionGroup="gml:AbstractObject" type="IMAER:AdditionalHousingSystemType">
@@ -1041,6 +1085,40 @@ This class describes an additional farm animal housing system that can be used i
   <complexType name="CustomAdditionalHousingSystemPropertyType">
     <sequence>
       <element ref="IMAER:CustomAdditionalHousingSystem"/>
+    </sequence>
+  </complexType>
+  <element name="CustomFactorsFarmlandActivity" substitutionGroup="IMAER:AbstractSpecifiedFarmlandActivity" type="IMAER:CustomFactorsFarmlandActivityType">
+    <annotation>
+      <documentation>Self-defined farmland use or activity emission factors.
+This class describes a farmland use or activity, with self-defined emission factors.</documentation>
+    </annotation>
+  </element>
+  <complexType name="CustomFactorsFarmlandActivityType">
+    <complexContent>
+      <extension base="IMAER:AbstractSpecifiedFarmlandActivityType">
+        <sequence>
+          <element name="description" type="string">
+            <annotation>
+              <documentation>Description of the farmland activity.</documentation>
+            </annotation>
+          </element>
+          <element maxOccurs="unbounded" name="emissionFactor" type="IMAER:EmissionPropertyType">
+            <annotation>
+              <documentation>The emission factor(s) that must be used. The unit depends on the emissionFactorType that is used.</documentation>
+            </annotation>
+          </element>
+          <element name="emissionFactorType" type="string">
+            <annotation>
+              <documentation>The type of emission factor.</documentation>
+            </annotation>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <complexType name="CustomFactorsFarmlandActivityPropertyType">
+    <sequence>
+      <element ref="IMAER:CustomFactorsFarmlandActivity"/>
     </sequence>
   </complexType>
   <element name="CustomFarmAnimalHousing" substitutionGroup="IMAER:FarmAnimalHousing" type="IMAER:CustomFarmAnimalHousingType">
@@ -3474,42 +3552,16 @@ This class describes a general animal housing, using a predefined animal housing
       <element ref="IMAER:StandardFarmAnimalHousing"/>
     </sequence>
   </complexType>
-  <element name="StandardFarmlandActivity" substitutionGroup="IMAER:AbstractFarmlandActivity" type="IMAER:StandardFarmlandActivityType">
+  <element name="StandardFarmlandActivity" substitutionGroup="IMAER:AbstractSpecifiedFarmlandActivity" type="IMAER:StandardFarmlandActivityType">
     <annotation>
-      <documentation>Characteristics of a standard emission type for farmland activity.
-Each use or activity emission type for farmland is described on the basis of a number of characteristics. These are recorded in this data type.</documentation>
+      <documentation>General farmland use or activity.
+This class describes a general farmland use or activity, using a predefined activity code.</documentation>
     </annotation>
   </element>
   <complexType name="StandardFarmlandActivityType">
     <complexContent>
-      <extension base="IMAER:AbstractFarmlandActivityType">
-        <sequence>
-          <element minOccurs="0" name="numberOfAnimals" type="integer">
-            <annotation>
-              <documentation>Number of animals for which this activity is defined. Depending on the standard activity type, this may or may not be important/expected.</documentation>
-            </annotation>
-          </element>
-          <element minOccurs="0" name="numberOfDays" type="integer">
-            <annotation>
-              <documentation>Number of days for which this activity is defined. Depending on the standard activity type, this may or may not be important/expected.</documentation>
-            </annotation>
-          </element>
-          <element minOccurs="0" name="tonnes" type="double">
-            <annotation>
-              <documentation>Weight in tonnes for which this activity is defined. Depending on the standard activity type, this may or may not be important/expected.</documentation>
-            </annotation>
-          </element>
-          <element minOccurs="0" name="metersCubed" type="double">
-            <annotation>
-              <documentation>Cubic meter volume for which this activity is defined. Depending on the standard activity type, this may or may not be important/expected.</documentation>
-            </annotation>
-          </element>
-          <element minOccurs="0" name="numberOfApplications" type="integer">
-            <annotation>
-              <documentation>Number of applications for which this activity is defined. Depending on the standard activity type, this may or may not be important/expected.</documentation>
-            </annotation>
-          </element>
-        </sequence>
+      <extension base="IMAER:AbstractSpecifiedFarmlandActivityType">
+        <sequence/>
         <attribute name="standardActivityType" type="string" use="required">
           <annotation>
             <documentation>The specific type of use or activity of the agricultural land.</documentation>
