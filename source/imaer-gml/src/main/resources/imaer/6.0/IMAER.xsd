@@ -1102,14 +1102,19 @@ This class describes a farmland use or activity, with self-defined emission fact
               <documentation>Description of the farmland activity.</documentation>
             </annotation>
           </element>
-          <element maxOccurs="unbounded" name="emissionFactor" type="IMAER:EmissionPropertyType">
+          <element minOccurs="0" name="animalType" type="string">
             <annotation>
-              <documentation>The emission factor(s) that must be used. The unit depends on the emissionFactorType that is used.</documentation>
+              <documentation>Code indicating which animal type the farmland use or activity is associated with.</documentation>
             </annotation>
           </element>
           <element name="emissionFactorType" type="string">
             <annotation>
               <documentation>The type of emission factor.</documentation>
+            </annotation>
+          </element>
+          <element maxOccurs="unbounded" name="emissionFactor" type="IMAER:EmissionPropertyType">
+            <annotation>
+              <documentation>The emission factor(s) that must be used. The unit depends on the emissionFactorType that is used.</documentation>
             </annotation>
           </element>
         </sequence>
