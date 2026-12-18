@@ -27,6 +27,8 @@ import nl.overheid.aerius.shared.domain.v2.source.FarmlandEmissionSource;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.CustomFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
+import nl.overheid.aerius.shared.emissions.FarmEmissionFactorType;
 import nl.overheid.aerius.shared.exception.AeriusException;
 import nl.overheid.aerius.shared.exception.ImaerExceptionReason;
 
@@ -50,7 +52,9 @@ public class GML2Farmland<T extends IsGmlFarmlandEmissionSource> extends Abstrac
     for (final IsGmlProperty<IsGmlFarmlandActivity> landActivityProperty : source.getActivities()) {
       final IsGmlFarmlandActivity gmlActivity = landActivityProperty.getProperty();
       final AbstractFarmlandActivity activity;
-      if (gmlActivity instanceof IsGmlCustomFarmlandActivity) {
+      if (gmlActivity instanceof IsGmlSpecifiedFarmlandActivity specified) {
+        activity = convertSpecified(specified, source.getId());
+      } else if (gmlActivity instanceof IsGmlCustomFarmlandActivity) {
         activity = convertCustom((IsGmlCustomFarmlandActivity) gmlActivity);
       } else if (gmlActivity instanceof IsGmlStandardFarmlandActivity) {
         activity = convertStandard((IsGmlStandardFarmlandActivity) gmlActivity);
@@ -63,6 +67,27 @@ public class GML2Farmland<T extends IsGmlFarmlandEmissionSource> extends Abstrac
       emissionSource.getSubSources().add(activity);
     }
     return emissionSource;
+  }
+
+  private SpecifiedFarmlandActivity convertSpecified(final IsGmlSpecifiedFarmlandActivity input, final String sourceId) throws AeriusException {
+    final SpecifiedFarmlandActivity activity = new SpecifiedFarmlandActivity();
+    activity.setDescription(input.getDescription());
+    activity.setAnimalCode(input.getAnimalCode());
+    final FarmEmissionFactorType type = FarmEmissionFactorType.safeValueOf(input.getEmissionFactorType());
+    if (type == null) {
+      throw new AeriusException(ImaerExceptionReason.GML_UNKNOWN_FARM_EMISSION_FACTOR_TYPE, sourceId, input.getEmissionFactorType());
+    }
+    activity.setFarmEmissionFactorType(type);
+    for (final IsGmlProperty<IsGmlEmission> property : input.getEmissionFactors()) {
+      final IsGmlEmission factor = property.getProperty();
+      activity.getEmissionFactors().put(factor.getSubstance(), factor.getValue());
+    }
+    activity.setNumberOfAnimals(input.getNumberOfAnimals());
+    activity.setNumberOfDays(input.getNumberOfDays());
+    activity.setTonnes(input.getTonnes());
+    activity.setMetersCubed(input.getMetersCubed());
+    activity.setNumberOfApplications(input.getNumberOfApplications());
+    return activity;
   }
 
   private CustomFarmlandActivity convertCustom(final IsGmlCustomFarmlandActivity gmlActivity) {

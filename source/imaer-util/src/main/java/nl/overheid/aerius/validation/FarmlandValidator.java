@@ -23,6 +23,7 @@ import java.util.Set;
 import nl.overheid.aerius.shared.domain.v2.source.FarmlandEmissionSource;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
 import nl.overheid.aerius.shared.emissions.FarmEmissionFactorType;
 import nl.overheid.aerius.shared.exception.AeriusException;
 import nl.overheid.aerius.shared.exception.ImaerExceptionReason;
@@ -55,11 +56,24 @@ class FarmlandValidator extends SourceValidator<FarmlandEmissionSource> {
     final String code = subSource.getActivityCode();
     boolean valid = true;
     if (validationHelper.isValidFarmlandActivityCode(code)) {
-      if (subSource instanceof StandardFarmlandActivity) {
+      if (subSource instanceof SpecifiedFarmlandActivity activity) {
+        valid = validateSpecified(activity, sourceId) && valid;
+      } else if (subSource instanceof StandardFarmlandActivity) {
         valid = validateStandard((StandardFarmlandActivity) subSource, sourceId) && valid;
       }
     } else {
       getErrors().add(new AeriusException(ImaerExceptionReason.GML_UNKNOWN_FARMLAND_ACTIVITY_CODE, sourceId, code));
+      valid = false;
+    }
+    return valid;
+  }
+
+  private boolean validateSpecified(final SpecifiedFarmlandActivity activity, final String sourceId) {
+    boolean valid = FarmEmissionFactorTypeValidatorUtil.validate(EXPECTED_EMISSION_FACTOR_TYPES, activity.getFarmEmissionFactorType(),
+        activity, sourceId, getErrors());
+    if (activity.getEmissionFactors().isEmpty() || activity.getEmissionFactors().values().stream()
+        .anyMatch(value -> value == null || !Double.isFinite(value) || value < 0)) {
+      getErrors().add(new AeriusException(ImaerExceptionReason.GML_INCORRECT_CUSTOM_FACTORS, sourceId));
       valid = false;
     }
     return valid;

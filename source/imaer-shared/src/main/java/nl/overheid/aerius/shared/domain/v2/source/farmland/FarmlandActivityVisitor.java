@@ -24,4 +24,6 @@ public interface FarmlandActivityVisitor<T> {
 
   T visit(StandardFarmlandActivity activity) throws AeriusException;
 
+  T visit(SpecifiedFarmlandActivity activity) throws AeriusException;
+
 }

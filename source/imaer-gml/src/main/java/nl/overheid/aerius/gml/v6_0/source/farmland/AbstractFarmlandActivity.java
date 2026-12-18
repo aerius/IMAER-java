@@ -26,7 +26,7 @@ import nl.overheid.aerius.gml.v6_0.base.CalculatorSchema;
 /**
  *
  */
-@XmlSeeAlso({StandardFarmlandActivity.class, CustomFarmlandActivity.class})
+@XmlSeeAlso({StandardFarmlandActivity.class, CustomFarmlandActivity.class, SpecifiedFarmlandActivity.class})
 @XmlType(name = "AbstractFarmlandActivityType", namespace = CalculatorSchema.NAMESPACE)
 public abstract class AbstractFarmlandActivity implements IsGmlFarmlandActivity {
 

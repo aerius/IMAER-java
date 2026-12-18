@@ -132,6 +132,7 @@ class GMLRoundtripTest {
       {"nsl_full_example", CharacteristicsType.OPS},
       {"farmland", CharacteristicsType.OPS},
       {"farmland_standard", CharacteristicsType.OPS},
+      {"farmland_specified", CharacteristicsType.OPS, EnumSet.of(ImaerExceptionReason.SUB_SOURCE_NO_EMISSION)},
       {"situation_type_reference", CharacteristicsType.OPS},
       {"situation_type_proposed", CharacteristicsType.OPS},
       {"situation_type_temporary", CharacteristicsType.OPS},
