@@ -27,10 +27,10 @@ import nl.overheid.aerius.gml.base.source.farmland.IsGmlSpecifiedFarmlandActivit
 import nl.overheid.aerius.gml.v6_0.base.CalculatorSchema;
 import nl.overheid.aerius.gml.v6_0.source.EmissionProperty;
 
-@XmlRootElement(name = "CustomFarmlandActivity", namespace = CalculatorSchema.NAMESPACE)
-@XmlType(name = "SpecifiedFarmlandActivityType", namespace = CalculatorSchema.NAMESPACE,
-    propOrder = {"description", "animalCode", "emissionFactorType", "emissionFactors", "numberOfAnimals", "numberOfDays",
-        "tonnes", "metersCubed", "numberOfApplications"})
+@XmlRootElement(name = "CustomFactorsFarmlandActivity", namespace = CalculatorSchema.NAMESPACE)
+@XmlType(name = "CustomFactorsFarmlandActivityType", namespace = CalculatorSchema.NAMESPACE,
+    propOrder = {"numberOfAnimals", "numberOfDays", "tonnes", "metersCubed", "numberOfApplications",
+        "description", "animalCode", "emissionFactorType", "emissionFactors"})
 public class SpecifiedFarmlandActivity extends AbstractFarmlandActivity implements IsGmlSpecifiedFarmlandActivity {
   private String description;
   private String animalCode;

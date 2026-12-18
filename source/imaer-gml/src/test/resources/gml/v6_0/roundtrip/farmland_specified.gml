@@ -77,7 +77,8 @@
                 </imaer:Emission>
             </imaer:emission>
             <imaer:activity>
-                <imaer:CustomFarmlandActivity activityType="PASTURE">
+                <imaer:CustomFactorsFarmlandActivity activityType="PASTURE">
+                    <imaer:numberOfAnimals>10</imaer:numberOfAnimals>
                     <imaer:description>Annual grazing</imaer:description>
                     <imaer:animalType>COW</imaer:animalType>
                     <imaer:emissionFactorType>PER_ANIMAL_PER_YEAR</imaer:emissionFactorType>
@@ -91,11 +92,12 @@
                             <imaer:value>1.5</imaer:value>
                         </imaer:Emission>
                     </imaer:emissionFactor>
-                    <imaer:numberOfAnimals>10</imaer:numberOfAnimals>
-                </imaer:CustomFarmlandActivity>
+                </imaer:CustomFactorsFarmlandActivity>
             </imaer:activity>
             <imaer:activity>
-                <imaer:CustomFarmlandActivity activityType="PASTURE">
+                <imaer:CustomFactorsFarmlandActivity activityType="PASTURE">
+                    <imaer:numberOfAnimals>20</imaer:numberOfAnimals>
+                    <imaer:numberOfDays>120</imaer:numberOfDays>
                     <imaer:description>Daily grazing</imaer:description>
                     <imaer:emissionFactorType>PER_ANIMAL_PER_DAY</imaer:emissionFactorType>
                     <imaer:emissionFactor>
@@ -103,12 +105,12 @@
                             <imaer:value>0.1</imaer:value>
                         </imaer:Emission>
                     </imaer:emissionFactor>
-                    <imaer:numberOfAnimals>20</imaer:numberOfAnimals>
-                    <imaer:numberOfDays>120</imaer:numberOfDays>
-                </imaer:CustomFarmlandActivity>
+                </imaer:CustomFactorsFarmlandActivity>
             </imaer:activity>
             <imaer:activity>
-                <imaer:CustomFarmlandActivity activityType="MANURE">
+                <imaer:CustomFactorsFarmlandActivity activityType="MANURE">
+                    <imaer:metersCubed>33.2</imaer:metersCubed>
+                    <imaer:numberOfApplications>3</imaer:numberOfApplications>
                     <imaer:description>Liquid application</imaer:description>
                     <imaer:emissionFactorType>PER_METERS_CUBED_PER_APPLICATION</imaer:emissionFactorType>
                     <imaer:emissionFactor>
@@ -116,12 +118,12 @@
                             <imaer:value>2.0</imaer:value>
                         </imaer:Emission>
                     </imaer:emissionFactor>
-                    <imaer:metersCubed>33.2</imaer:metersCubed>
-                    <imaer:numberOfApplications>3</imaer:numberOfApplications>
-                </imaer:CustomFarmlandActivity>
+                </imaer:CustomFactorsFarmlandActivity>
             </imaer:activity>
             <imaer:activity>
-                <imaer:CustomFarmlandActivity activityType="MANURE">
+                <imaer:CustomFactorsFarmlandActivity activityType="MANURE">
+                    <imaer:tonnes>50.6</imaer:tonnes>
+                    <imaer:numberOfApplications>2</imaer:numberOfApplications>
                     <imaer:description>Solid application</imaer:description>
                     <imaer:emissionFactorType>PER_TONNES_PER_APPLICATION</imaer:emissionFactorType>
                     <imaer:emissionFactor>
@@ -129,12 +131,11 @@
                             <imaer:value>3.0</imaer:value>
                         </imaer:Emission>
                     </imaer:emissionFactor>
-                    <imaer:tonnes>50.6</imaer:tonnes>
-                    <imaer:numberOfApplications>2</imaer:numberOfApplications>
-                </imaer:CustomFarmlandActivity>
+                </imaer:CustomFactorsFarmlandActivity>
             </imaer:activity>
             <imaer:activity>
-                <imaer:CustomFarmlandActivity activityType="OUTDOOR_YARDS">
+                <imaer:CustomFactorsFarmlandActivity activityType="OUTDOOR_YARDS">
+                    <imaer:numberOfAnimals>8</imaer:numberOfAnimals>
                     <imaer:description>Outdoor yards</imaer:description>
                     <imaer:emissionFactorType>PER_ANIMAL_PER_YEAR</imaer:emissionFactorType>
                     <imaer:emissionFactor>
@@ -142,8 +143,7 @@
                             <imaer:value>0.0</imaer:value>
                         </imaer:Emission>
                     </imaer:emissionFactor>
-                    <imaer:numberOfAnimals>8</imaer:numberOfAnimals>
-                </imaer:CustomFarmlandActivity>
+                </imaer:CustomFactorsFarmlandActivity>
             </imaer:activity>
         </imaer:FarmlandEmissionSource>
     </imaer:featureMember>
