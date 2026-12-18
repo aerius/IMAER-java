@@ -533,7 +533,7 @@
 				</ownedAttribute>
 				<generalization xmi:type="uml:Generalization" xmi:id="EAID_E8DFF455_E843_4a7b_8A58_4A8ABB30F2F8" general="EAID_6FADE757_BB7C_4a7b_9861_D39D73A4A63F" isSubstitutable="true"/>
 			</packagedElement>
-			<packagedElement xmi:type="uml:Class" xmi:id="EAID_5B89D9A2_4596_4fd8_96C8_E6699F2E5096" name="CustomFarmlandActivity" visibility="public">
+			<packagedElement xmi:type="uml:Class" xmi:id="EAID_5B89D9A2_4596_4fd8_96C8_E6699F2E5096" name="CustomFactorsFarmlandActivity" visibility="public">
 				<ownedAttribute xmi:type="uml:Property" xmi:id="EAID_C2054B38_C1E8_41fe_BB1A_C94747EED597" name="description" visibility="public" isStatic="false" isReadOnly="false" isDerived="false" isOrdered="false" isUnique="true" isDerivedUnion="false">
 					<lowerValue xmi:type="uml:LiteralInteger" xmi:id="EAID_LI000191_C1E8_41fe_BB1A_C94747EED597" value="1"/>
 					<upperValue xmi:type="uml:LiteralInteger" xmi:id="EAID_LI000192_C1E8_41fe_BB1A_C94747EED597" value="1"/>
@@ -4068,10 +4068,10 @@
 					<Generalization xmi:id="EAID_E8DFF455_E843_4a7b_8A58_4A8ABB30F2F8" start="EAID_82BA4D76_125F_49fd_A360_18C359E6EAFC" end="EAID_6FADE757_BB7C_4a7b_9861_D39D73A4A63F"/>
 				</links>
 			</element>
-			<element xmi:idref="EAID_5B89D9A2_4596_4fd8_96C8_E6699F2E5096" xmi:type="uml:Class" name="CustomFarmlandActivity" scope="public">
+			<element xmi:idref="EAID_5B89D9A2_4596_4fd8_96C8_E6699F2E5096" xmi:type="uml:Class" name="CustomFactorsFarmlandActivity" scope="public">
 				<model package="EAPK_9AAEE33E_8519_40c1_BB8B_10C3A7E4F2ED" tpos="0" ea_localid="322" ea_eleType="element"/>
-				<properties documentation="Self-defined farmland use or activity.&#xA;This class describes a self-defined farmland use or activity. &#xA;" isSpecification="false" sType="Class" nType="0" scope="public" stereotype="dataType" isRoot="false" isLeaf="false" isAbstract="false" isActive="false"/>
-				<project author="Stb" version="1.0" phase="1.0" created="2026-12-18 09:41:36" modified="2026-12-18 09:49:00" complexity="1" status="Proposed"/>
+				<properties documentation="Self-defined farmland use or activity emission factors.&#xA;This class describes a farmland use or activity, with self-defined emission factors." isSpecification="false" sType="Class" nType="0" scope="public" stereotype="dataType" isRoot="false" isLeaf="false" isAbstract="false" isActive="false"/>
+				<project author="Stb" version="1.0" phase="1.0" created="2026-12-18 09:41:36" modified="2026-12-18 10:26:34" complexity="1" status="Proposed"/>
 				<code gentype="Java"/>
 				<style appearance="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=1;HSwimLanes=1;BorderStyle=0;"/>
 				<tags>
@@ -10320,7 +10320,7 @@
 			</connector>
 			<connector xmi:idref="EAID_32024BEB_3D15_4524_AAE6_E0CFE188D605">
 				<source xmi:idref="EAID_5B89D9A2_4596_4fd8_96C8_E6699F2E5096">
-					<model ea_localid="322" type="Class" name="CustomFarmlandActivity"/>
+					<model ea_localid="322" type="Class" name="CustomFactorsFarmlandActivity"/>
 					<role visibility="Public" targetScope="instance"/>
 					<type aggregation="none" containment="Unspecified"/>
 					<constraints/>

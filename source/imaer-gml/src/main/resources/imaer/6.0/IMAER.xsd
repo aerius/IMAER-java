@@ -1087,6 +1087,40 @@ This class describes an additional farm animal housing system that can be used i
       <element ref="IMAER:CustomAdditionalHousingSystem"/>
     </sequence>
   </complexType>
+  <element name="CustomFactorsFarmlandActivity" substitutionGroup="IMAER:AbstractSpecifiedFarmlandActivity" type="IMAER:CustomFactorsFarmlandActivityType">
+    <annotation>
+      <documentation>Self-defined farmland use or activity emission factors.
+This class describes a farmland use or activity, with self-defined emission factors.</documentation>
+    </annotation>
+  </element>
+  <complexType name="CustomFactorsFarmlandActivityType">
+    <complexContent>
+      <extension base="IMAER:AbstractSpecifiedFarmlandActivityType">
+        <sequence>
+          <element name="description" type="string">
+            <annotation>
+              <documentation>Description of the farmland activity.</documentation>
+            </annotation>
+          </element>
+          <element maxOccurs="unbounded" name="emissionFactor" type="IMAER:EmissionPropertyType">
+            <annotation>
+              <documentation>The emission factor(s) that must be used. The unit depends on the emissionFactorType that is used.</documentation>
+            </annotation>
+          </element>
+          <element name="emissionFactorType" type="string">
+            <annotation>
+              <documentation>The type of emission factor.</documentation>
+            </annotation>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <complexType name="CustomFactorsFarmlandActivityPropertyType">
+    <sequence>
+      <element ref="IMAER:CustomFactorsFarmlandActivity"/>
+    </sequence>
+  </complexType>
   <element name="CustomFarmAnimalHousing" substitutionGroup="IMAER:FarmAnimalHousing" type="IMAER:CustomFarmAnimalHousingType">
     <annotation>
       <documentation>Self-defined animal housing.
@@ -1119,40 +1153,6 @@ This class describes a self-defined farm animal housing.</documentation>
   <complexType name="CustomFarmAnimalHousingPropertyType">
     <sequence>
       <element ref="IMAER:CustomFarmAnimalHousing"/>
-    </sequence>
-  </complexType>
-  <element name="CustomFarmlandActivity" substitutionGroup="IMAER:AbstractSpecifiedFarmlandActivity" type="IMAER:CustomFarmlandActivityType">
-    <annotation>
-      <documentation>Self-defined farmland use or activity.
-This class describes a self-defined farmland use or activity.</documentation>
-    </annotation>
-  </element>
-  <complexType name="CustomFarmlandActivityType">
-    <complexContent>
-      <extension base="IMAER:AbstractSpecifiedFarmlandActivityType">
-        <sequence>
-          <element name="description" type="string">
-            <annotation>
-              <documentation>Description of the farmland activity.</documentation>
-            </annotation>
-          </element>
-          <element maxOccurs="unbounded" name="emissionFactor" type="IMAER:EmissionPropertyType">
-            <annotation>
-              <documentation>The emission factor(s) that must be used. The unit depends on the emissionFactorType that is used.</documentation>
-            </annotation>
-          </element>
-          <element name="emissionFactorType" type="string">
-            <annotation>
-              <documentation>The type of emission factor.</documentation>
-            </annotation>
-          </element>
-        </sequence>
-      </extension>
-    </complexContent>
-  </complexType>
-  <complexType name="CustomFarmlandActivityPropertyType">
-    <sequence>
-      <element ref="IMAER:CustomFarmlandActivity"/>
     </sequence>
   </complexType>
   <element name="CustomInlandShipping" substitutionGroup="IMAER:InlandShipping" type="IMAER:CustomInlandShippingType">
