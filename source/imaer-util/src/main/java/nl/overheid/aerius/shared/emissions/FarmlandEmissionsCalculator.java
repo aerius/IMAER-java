@@ -26,6 +26,7 @@ import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActiv
 import nl.overheid.aerius.shared.domain.v2.source.farmland.CustomFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.FarmlandActivityVisitor;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
 import nl.overheid.aerius.shared.exception.AeriusException;
 
 public class FarmlandEmissionsCalculator implements FarmlandActivityVisitor<Map<Substance, BigDecimal>> {
@@ -68,4 +69,9 @@ public class FarmlandEmissionsCalculator implements FarmlandActivityVisitor<Map<
 
     return FarmSourceEmissionsUtil.calculate(activity, emissionFactors, emissionFactorType);
   }
+  @Override
+  public Map<Substance, BigDecimal> visit(final SpecifiedFarmlandActivity activity) throws AeriusException {
+    return FarmSourceEmissionsUtil.calculate(activity, activity.getEmissionFactors(), activity.getFarmEmissionFactorType());
+  }
+
 }

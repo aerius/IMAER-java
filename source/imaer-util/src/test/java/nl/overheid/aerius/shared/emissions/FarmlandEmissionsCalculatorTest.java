@@ -37,6 +37,7 @@ import nl.overheid.aerius.shared.domain.v2.source.FarmlandEmissionSource;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.CustomFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
 import nl.overheid.aerius.shared.exception.AeriusException;
 
 @ExtendWith(MockitoExtension.class)
@@ -92,6 +93,28 @@ class FarmlandEmissionsCalculatorTest {
         Arguments.of(FarmEmissionFactorType.PER_METERS_CUBED_PER_APPLICATION, 90.6),
         Arguments.of(FarmEmissionFactorType.PER_TONNES_PER_APPLICATION, 120.9),
         Arguments.of(FarmEmissionFactorType.PER_TONNES_PER_YEAR, 40.3));
+  }
+
+  @ParameterizedTest
+  @MethodSource("casesPerEmissionFactorType")
+  void testCalculateSpecifiedEmissions(final FarmEmissionFactorType type, final double quantity) throws AeriusException {
+    final FarmlandEmissionSource source = new FarmlandEmissionSource();
+    final SpecifiedFarmlandActivity activity = new SpecifiedFarmlandActivity();
+    activity.setFarmEmissionFactorType(type);
+    activity.setNumberOfAnimals(2);
+    activity.setNumberOfDays(100);
+    activity.setMetersCubed(30.2);
+    activity.setTonnes(40.3);
+    activity.setNumberOfApplications(3);
+    activity.getEmissionFactors().put(Substance.NOX, 1.0);
+    activity.getEmissionFactors().put(Substance.NH3, 2.0);
+    source.getSubSources().add(activity);
+
+    final Map<Substance, Double> results = emissionsCalculator.updateEmissions(source);
+
+    assertEquals(quantity, results.get(Substance.NOX));
+    assertEquals(quantity * 2, results.get(Substance.NH3));
+    assertEquals(results, activity.getEmissions());
   }
 
   @Test

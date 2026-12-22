@@ -30,10 +30,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import nl.overheid.aerius.shared.domain.Substance;
 import nl.overheid.aerius.shared.domain.v2.source.FarmlandEmissionSource;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.AbstractFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.CustomFarmlandActivity;
 import nl.overheid.aerius.shared.domain.v2.source.farmland.StandardFarmlandActivity;
+import nl.overheid.aerius.shared.domain.v2.source.farmland.SpecifiedFarmlandActivity;
 import nl.overheid.aerius.shared.emissions.FarmEmissionFactorType;
 import nl.overheid.aerius.shared.exception.AeriusException;
 import nl.overheid.aerius.shared.exception.ImaerExceptionReason;
@@ -199,6 +201,59 @@ class FarmlandValidatorTest {
         SOURCE_ID
     }, errors.get(0).getArgs(), "Arguments");
     assertEquals(List.of(), warnings, "No warnings");
+  }
+
+  @Test
+  void testSpecifiedActivityRequiresQuantitiesAndFactors() {
+    final FarmlandEmissionSource source = constructSource();
+    final SpecifiedFarmlandActivity activity = new SpecifiedFarmlandActivity();
+    activity.setActivityCode("PASTURE");
+    activity.setFarmEmissionFactorType(FarmEmissionFactorType.PER_ANIMAL_PER_DAY);
+    source.getSubSources().add(activity);
+    mockActivityCategory("PASTURE");
+    final List<AeriusException> errors = new ArrayList<>();
+
+    assertFalse(new FarmlandValidator(errors, new ArrayList<>(), validationHelper).validate(source));
+    assertTrue(errors.stream().anyMatch(e -> e.getReason() == ImaerExceptionReason.MISSING_NUMBER_OF_ANIMALS));
+    assertTrue(errors.stream().anyMatch(e -> e.getReason() == ImaerExceptionReason.MISSING_NUMBER_OF_DAYS));
+    assertTrue(errors.stream().anyMatch(e -> e.getReason() == ImaerExceptionReason.GML_INCORRECT_CUSTOM_FACTORS));
+  }
+
+  @Test
+  void testSpecifiedApplicationRequiresVolumeOrTonnesAndApplications() {
+    mockActivityCategory("MANURE");
+    for (final FarmEmissionFactorType type : List.of(FarmEmissionFactorType.PER_METERS_CUBED_PER_APPLICATION,
+        FarmEmissionFactorType.PER_TONNES_PER_APPLICATION)) {
+      final FarmlandEmissionSource source = constructSource();
+      final SpecifiedFarmlandActivity activity = new SpecifiedFarmlandActivity();
+      activity.setActivityCode("MANURE");
+      activity.setFarmEmissionFactorType(type);
+      activity.getEmissionFactors().put(Substance.NH3, 1.0);
+      source.getSubSources().add(activity);
+      final List<AeriusException> errors = new ArrayList<>();
+
+      assertFalse(new FarmlandValidator(errors, new ArrayList<>(), validationHelper).validate(source));
+      final ImaerExceptionReason missingQuantity = type == FarmEmissionFactorType.PER_METERS_CUBED_PER_APPLICATION
+          ? ImaerExceptionReason.MISSING_METERS_CUBED : ImaerExceptionReason.MISSING_TONNES;
+      assertTrue(errors.stream().anyMatch(e -> e.getReason() == missingQuantity));
+      assertTrue(errors.stream().anyMatch(e -> e.getReason() == ImaerExceptionReason.MISSING_NUMBER_OF_APPLICATIONS));
+    }
+  }
+
+  @Test
+  void testSpecifiedActivityRejectsNegativeFactors() {
+    final FarmlandEmissionSource source = constructSource();
+    final SpecifiedFarmlandActivity activity = new SpecifiedFarmlandActivity();
+    activity.setActivityCode("PASTURE");
+    activity.setFarmEmissionFactorType(FarmEmissionFactorType.PER_ANIMAL_PER_YEAR);
+    activity.setNumberOfAnimals(10);
+    activity.getEmissionFactors().put(Substance.NH3, -1.0);
+    source.getSubSources().add(activity);
+    mockActivityCategory("PASTURE");
+    final List<AeriusException> errors = new ArrayList<>();
+
+    assertFalse(new FarmlandValidator(errors, new ArrayList<>(), validationHelper).validate(source));
+    assertEquals(ImaerExceptionReason.GML_INCORRECT_CUSTOM_FACTORS, errors.get(0).getReason());
   }
 
   private FarmlandEmissionSource constructSource() {

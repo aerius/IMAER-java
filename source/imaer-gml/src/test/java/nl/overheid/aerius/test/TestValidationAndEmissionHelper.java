@@ -112,7 +112,8 @@ public class TestValidationAndEmissionHelper implements ValidationHelper, Emissi
   private static final List<String> FARMLAND_CATEGORIES = Arrays.asList(
       "PASTURE",
       "MANURE",
-      "FERTILIZER");
+      "FERTILIZER",
+      "OUTDOOR_YARDS");
 
   private static final List<String> FARM_SOURCE_CATEGORIES = Arrays.asList(
       "A1.123",
