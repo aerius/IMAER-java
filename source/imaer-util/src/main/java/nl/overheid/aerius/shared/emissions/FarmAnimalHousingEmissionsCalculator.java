@@ -38,11 +38,6 @@ import nl.overheid.aerius.shared.exception.ImaerExceptionReason;
  */
 public class FarmAnimalHousingEmissionsCalculator {
 
-  /**
-   * Fraction that main system emission reduction is constrained by if there are any scrubbers.
-   */
-  private static final BigDecimal SCRUBBER_CONSTRAIN_FRACTION = BigDecimal.valueOf(0.3);
-
   private final FarmAnimalHousingEmissionFactorSupplier emissionFactorSupplier;
 
   public FarmAnimalHousingEmissionsCalculator(final FarmAnimalHousingEmissionFactorSupplier emissionFactorSupplier) {
@@ -78,40 +73,22 @@ public class FarmAnimalHousingEmissionsCalculator {
   }
 
   Map<Substance, BigDecimal> calculateEmissions(final CustomFarmAnimalHousing customAnimalHousing) {
-    final Map<Substance, BigDecimal> results = new EnumMap<>(Substance.class);
-    final BigDecimal numberOfAnimals = BigDecimal.valueOf(customAnimalHousing.getNumberOfAnimals());
-    final BigDecimal periodFactor = customAnimalHousing.getFarmEmissionFactorType() == FarmEmissionFactorType.PER_ANIMAL_PER_DAY
-        ? BigDecimal.valueOf(customAnimalHousing.getNumberOfDays())
-        : BigDecimal.ONE;
-
-    customAnimalHousing.getEmissionFactors().forEach(
-        (key, value) -> results.put(key, BigDecimal.valueOf(value).multiply(numberOfAnimals).multiply(periodFactor)));
-    return results;
+    return calculateBaseEmissions(customAnimalHousing.getEmissionFactors(), customAnimalHousing.getFarmEmissionFactorType(), customAnimalHousing);
   }
 
   Map<Substance, BigDecimal> calculateEmissions(final StandardFarmAnimalHousing standardAnimalHousing) throws AeriusException {
-    // Get emission of base housing type
-    final Map<Substance, BigDecimal> emissions = getFlatEmission(standardAnimalHousing);
-
-    // Reduce emissions based on additional systems
+    final Map<Substance, Double> factors = determineEmissionFactorsAnimalHousing(standardAnimalHousing);
+    final FarmEmissionFactorType factorType = emissionFactorSupplier.getAnimalHousingEmissionFactorType(standardAnimalHousing.getAnimalHousingCode());
+    final Map<Substance, BigDecimal> emissions = calculateBaseEmissions(factors, factorType, standardAnimalHousing);
     processAdditionalSystems(emissions, standardAnimalHousing.getAdditionalSystems(), standardAnimalHousing.getAnimalHousingCode());
-
-    final BigDecimal periodFactor =
-        emissionFactorSupplier
-            .getAnimalHousingEmissionFactorType(standardAnimalHousing.getAnimalHousingCode()) == FarmEmissionFactorType.PER_ANIMAL_PER_DAY
-                ? BigDecimal.valueOf(standardAnimalHousing.getNumberOfDays())
-                : BigDecimal.ONE;
-
-    emissions.forEach((key, value) -> emissions.put(key, value.multiply(periodFactor)));
     return emissions;
   }
 
-  private Map<Substance, BigDecimal> getFlatEmission(final StandardFarmAnimalHousing standardAnimalHousing) {
+  private static Map<Substance, BigDecimal> calculateBaseEmissions(final Map<Substance, Double> emissionFactors,
+      final FarmEmissionFactorType factorType, final FarmAnimalHousing housing) {
     final Map<Substance, BigDecimal> emissions = new EnumMap<>(Substance.class);
-    final BigDecimal numberOfAnimals = BigDecimal.valueOf(standardAnimalHousing.getNumberOfAnimals());
-    final Map<Substance, Double> emissionFactors = determineEmissionFactorsAnimalHousing(standardAnimalHousing);
-
-    emissionFactors.forEach((key, value) -> emissions.put(key, BigDecimal.valueOf(value).multiply(numberOfAnimals)));
+    emissionFactors.forEach((substance, factor) -> emissions.put(substance,
+        FarmSourceEmissionsUtil.calculateAnimalHousingEmission(factor, factorType, housing.getNumberOfAnimals(), housing.getNumberOfDays())));
     return emissions;
   }
 
@@ -146,60 +123,35 @@ public class FarmAnimalHousingEmissionsCalculator {
             && ((CustomAdditionalHousingSystem) additionalSystem).isAirScrubber());
   }
 
-  /**
-   * Dutch calculation rule:
-   * When an air scrubber is applied as an additional system in combination with a housing system
-   * where the emission factor is lower than 30% of the emission factor for ammonia for a basic housing system:
-   * ammonia emission = ammonia emissionfactor basic housing system x (100% - reductionpercentage ammonia scrubber) x 0.3
-   *
-   * In essence this means the ammonia emissionfactor of the housing system is constrained to a maximum of 30% of the associated
-   * basic housing system.
-   */
   private static Map<Substance, Double> obtainConstrainedEmissionFactors(final Map<Substance, Double> systemEmissionFactors,
       final Map<Substance, Double> basicEmissionFactors) {
     final Map<Substance, Double> constrained = new EnumMap<>(Substance.class);
-    systemEmissionFactors.forEach((substance, factor) -> {
-      if (substance == Substance.NH3) {
-        final BigDecimal basicFactor = BigDecimal.valueOf(basicEmissionFactors.getOrDefault(substance, factor)).multiply(SCRUBBER_CONSTRAIN_FRACTION);
-        constrained.put(substance, Math.max(factor, basicFactor.doubleValue()));
-      } else {
-        constrained.put(substance, factor);
-      }
-    });
+    systemEmissionFactors.forEach((substance, factor) -> constrained.put(substance, substance == Substance.NH3
+        ? FarmSourceEmissionsUtil.constrainAmmoniaFactor(factor, basicEmissionFactors.getOrDefault(substance, factor))
+        : factor));
     return constrained;
   }
 
   private void processAdditionalSystems(final Map<Substance, BigDecimal> emissions, final List<AdditionalHousingSystem> additionalSystems,
       final String animalHousingCode) throws AeriusException {
     for (final AdditionalHousingSystem additionalSystem : additionalSystems) {
-      final Map<Substance, BigDecimal> reductionFractions;
+      final Map<Substance, Double> reductionFractions;
       if (additionalSystem instanceof StandardAdditionalHousingSystem) {
-        reductionFractions = toBigDecimalMap(emissionFactorSupplier.getAdditionalHousingSystemReductionFractions(
-            ((StandardAdditionalHousingSystem) additionalSystem).getAdditionalSystemCode(), animalHousingCode));
+        reductionFractions = emissionFactorSupplier.getAdditionalHousingSystemReductionFractions(
+            ((StandardAdditionalHousingSystem) additionalSystem).getAdditionalSystemCode(), animalHousingCode);
       } else if (additionalSystem instanceof CustomAdditionalHousingSystem) {
-        reductionFractions = toBigDecimalMap(
-            ((CustomAdditionalHousingSystem) additionalSystem).getEmissionReductionFactors());
+        reductionFractions = ((CustomAdditionalHousingSystem) additionalSystem).getEmissionReductionFactors();
       } else {
         throw new AeriusException(ImaerExceptionReason.INTERNAL_ERROR, "Unknown animal additional housing type");
       }
 
       for (final Entry<Substance, BigDecimal> entry : emissions.entrySet()) {
-        final Substance substance = entry.getKey();
-
-        if (reductionFractions.containsKey(substance)) {
-          // Remaining emission = original emission * remaining fraction = original emission * (1 - reduction fraction)
-          final BigDecimal reducedValue = entry.getValue().multiply(BigDecimal.ONE.subtract(reductionFractions.get(substance)));
-          entry.setValue(reducedValue);
+        final Double reduction = reductionFractions.get(entry.getKey());
+        if (reduction != null) {
+          entry.setValue(FarmSourceEmissionsUtil.applyReduction(entry.getValue(), reduction));
         }
       }
     }
-  }
-
-  private static Map<Substance, BigDecimal> toBigDecimalMap(final Map<Substance, Double> original) {
-    final Map<Substance, BigDecimal> result = new EnumMap<>(Substance.class);
-
-    original.forEach((key, value) -> result.put(key, BigDecimal.valueOf(value)));
-    return result;
   }
 
 }
